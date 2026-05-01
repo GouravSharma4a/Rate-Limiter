@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    active: dev
+
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/api-gateway-db
+      database: api-gateway-db
+      auto-index-creation: true
+
+  jpa:
+    show-sql: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+# JWT Configuration
+jwt:
+  secret: MyVeryLongSecretKeyForJWTTokenSigningThatIsAtLeast256BitsLong!
+  expiration: 3600000 # 1 hour in milliseconds
+
+# Rate Limiter Configuration
+rate-limiter:
+  default-requests-per-minute: 100
+  burst-capacity-multiplier: 1.5
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.gateway: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/api-gateway.log
+    max-size: 10MB
+    max-history: 10
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,info
+  endpoint:
+    health:
+      show-details: always
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  data:
+    mongodb:
+      uri: mongodb+srv://user:password@cluster.mongodb.net/api-gateway-db
+      database: api-gateway-db
+
+jwt:
+  expiration: 7200000 # 2 hours for production
+
+rate-limiter:
+  default-requests-per-minute: 50
+  burst-capacity-multiplier: 2.0
+
+logging:
+  level:
+    root: WARN
+    com.gateway: INFO
